@@ -12,9 +12,8 @@ import FormControlLabel from "@material-ui/core/FormControlLabel";
 import Switch from "@material-ui/core/Switch";
 import Hidden from "@material-ui/core/Hidden";
 import { useHistory } from "react-router-dom";
-import { withAuthenticator, AmplifySignOut } from "@aws-amplify/ui-react";
-import { Auth } from "aws-amplify";
-import { isUserSignedIn } from "../../utils/auth";
+import { signOut as amplifySignOut } from "aws-amplify/auth";
+import { useIsSignedIn } from "../../utils/auth";
 
 const useStyles = makeStyles((theme) => ({
   root: {
@@ -31,6 +30,7 @@ const useStyles = makeStyles((theme) => ({
 export default function ButtonAppBar(props) {
   const classes = useStyles();
   const [state, dispatch] = useContext(AppContext);
+  const isSignedIn = useIsSignedIn();
   let history = useHistory();
 
   const handleChangeTheme = () => {
@@ -41,7 +41,7 @@ export default function ButtonAppBar(props) {
   };
 
   const signOut = () => {
-    Auth.signOut()
+    amplifySignOut()
       .then((res) => {
         history.push("/");
       })
@@ -88,9 +88,9 @@ export default function ButtonAppBar(props) {
             />
             <Button
               color="inherit"
-              onClick={isUserSignedIn() ? signOut : signIn}
+              onClick={isSignedIn ? signOut : signIn}
             >
-              {isUserSignedIn() ? "Sign Out" : "Log In"}
+              {isSignedIn ? "Sign Out" : "Log In"}
             </Button>
           </Hidden>
         </Toolbar>

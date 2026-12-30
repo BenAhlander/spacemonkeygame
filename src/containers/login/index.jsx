@@ -13,7 +13,8 @@ import LockOutlinedIcon from "@material-ui/icons/LockOutlined";
 import Typography from "@material-ui/core/Typography";
 import { makeStyles } from "@material-ui/core/styles";
 import { useHistory } from "react-router-dom";
-import { Auth } from "aws-amplify";
+import { signUp as amplifySignUp } from "aws-amplify/auth";
+import { signInUser } from "../../utils/auth";
 
 function Copyright() {
   return (
@@ -73,16 +74,16 @@ export default function SignInSide() {
     const payload = {
       username: email,
       password,
-      attributes: {
-        email, // optional
-        // phone_number, // optional - E.164 number convention
-        // other custom attributes
+      options: {
+        userAttributes: {
+          email, // optional
+          // phone_number, // optional - E.164 number convention
+          // other custom attributes
+        },
       },
     };
-    console.log(payload);
-    Auth.signUp(payload)
-      .then((user) => {
-        console.log({ user });
+    amplifySignUp(payload)
+      .then(() => {
         history.push("/verify");
       })
       .catch((error) => console.log({ error }));
@@ -90,9 +91,12 @@ export default function SignInSide() {
 
   async function SignIn() {
     try {
-      const user = await Auth.signIn(email, password);
-      console.log({ user });
-      history.push("/home");
+      const { isSignedIn, nextStep } = await signInUser(email, password);
+      if (isSignedIn) {
+        history.push("/home");
+      } else {
+        console.log("sign in needs another step", nextStep.signInStep);
+      }
     } catch (error) {
       console.log("error signing in", error);
     }

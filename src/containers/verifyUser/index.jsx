@@ -4,7 +4,8 @@ import Grid from "@material-ui/core/Grid";
 import TextField from "@material-ui/core/TextField";
 import Button from "@material-ui/core/Button";
 import Typography from "@material-ui/core/Typography";
-import { Auth } from "aws-amplify";
+import { confirmSignUp } from "aws-amplify/auth";
+import { signInUser } from "../../utils/auth";
 import { useHistory } from "react-router-dom";
 
 function VerifyUser() {
@@ -15,12 +16,10 @@ function VerifyUser() {
   let history = useHistory();
 
   const confirmSignup = () => {
-    Auth.confirmSignUp(email, code)
-      .then((res) => {
-        Auth.signIn(email, password).then((user) => {
-          console.log({ user });
-          history.push("/home");
-        });
+    confirmSignUp({ username: email, confirmationCode: code })
+      .then(() => signInUser(email, password))
+      .then(({ isSignedIn }) => {
+        if (isSignedIn) history.push("/home");
       })
       .catch((error) => {
         console.log({ error });

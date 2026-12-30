@@ -14,9 +14,8 @@ import AppReducer from "./reducer";
 import init from "./init";
 import { BrowserRouter } from "react-router-dom";
 import History from "./history";
-import Amplify, { Auth } from "aws-amplify";
+import { Amplify } from "aws-amplify";
 import awsconfig from "./aws-exports";
-// import { withAuthenticator, AmplifySignOut } from "@aws-amplify/ui-react";
 
 Amplify.configure(awsconfig);
 
