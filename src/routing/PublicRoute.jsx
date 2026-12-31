@@ -1,18 +1,20 @@
 import React from "react";
 import { Route, Redirect } from "react-router-dom";
-import { Auth } from "aws-amplify";
-import { isUserSignedIn } from "../utils/auth";
+import { useIsSignedIn } from "../utils/auth";
 
 const PrivateRoute = ({ component: Component, ...rest }) => {
-  Auth.currentSession();
-  //   console.log({ currentSession });
+  const isSignedIn = useIsSignedIn();
+
+  // Wait for the session check before deciding where to send the user
+  if (isSignedIn === undefined) return null;
+
   return (
     // Show the component only when the user is logged in
     // Otherwise, redirect the user to /signin page
     <Route
       {...rest}
       render={(props) =>
-        isUserSignedIn() ? <Component {...props} /> : <Redirect to="/login" />
+        isSignedIn ? <Component {...props} /> : <Redirect to="/login" />
       }
     />
   );

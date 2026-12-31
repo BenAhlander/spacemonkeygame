@@ -8,8 +8,7 @@ import SwipeableViews from "react-swipeable-views";
 import Card from "../../components/card";
 import listCards from "../../assets/demoData/listCards.json";
 import Grid from "@material-ui/core/Grid";
-import Axios from "axios";
-import { Auth, API } from "aws-amplify";
+import { post } from "aws-amplify/api";
 
 const useStyles = makeStyles((theme) => ({
   carasoul: {
@@ -39,44 +38,18 @@ function SwipeableTextMobileStepper() {
 
   //DO LATER
   const createNewCard = () => {
-    Auth.currentSession().then((res) => {
-      let accessToken = res.getAccessToken();
-      let jwt = accessToken.getJwtToken();
-      //You can print them to see the full objects
-      console.log(`myAccessToken: ${JSON.stringify(accessToken)}`);
-      console.log(`myJwt: ${jwt}`);
-      const apiName = "spaceMonkey22";
-      const path = "/helloWorld";
-      const myInit = {
-        // OPTIONAL
-        // headers: {
-        //   Accept: "*/*",
-        //   Authorization: `Bearer ${jwt}`,
-        //   "content-type": "application/json; charset=UTF-8",
-        // },
-        // requestContext: {
-        //   authorizer: {
-        //     claims: {
-        //       "cognito:username": "the_username",
-        //     },
-        //   },
-        // }, // OPTIONAL
-        response: true, // OPTIONAL (return the entire Axios response object instead of only response.data)
-        queryStringParameters: {
-          // OPTIONAL
-          question: "Favorite Icecream?",
-        },
-      };
-
-      API.post(apiName, path, myInit)
-        .then((response) => {
-          // Add your code here
-          console.log({ response });
-        })
-        .catch((error) => {
-          console.log(error);
-        });
-    });
+    post({
+      apiName: "spaceMonkey22",
+      path: "/helloWorld",
+      options: { queryParams: { question: "Favorite Icecream?" } },
+    })
+      .response.then((response) => {
+        // Add your code here
+        console.log({ response });
+      })
+      .catch((error) => {
+        console.log(error);
+      });
   };
 
   const handleNext = () => {
